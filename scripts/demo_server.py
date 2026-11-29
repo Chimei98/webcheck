@@ -7,4 +7,5 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "unsafe-url")
         super().end_headers()
 
-HTTPServer(("127.0.0.1", 8001), Handler).serve_forever()
+if __name__ == "__main__":
+    HTTPServer(("127.0.0.1", 8001), Handler).serve_forever()

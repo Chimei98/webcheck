@@ -89,7 +89,7 @@ python -m webcheck <url>
 Try it locally without accessing anyone's server:
  
 ```bash
-python scripts/test_server.py
+python scripts/demo_server.py
 python -m webcheck http://localhost:8001
 ```
 ---
