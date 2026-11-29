@@ -7,51 +7,69 @@ SECURITY_HEADERS = [
     "permissions-policy",
 ]
 
-valid_values = {
-    "x-frame-options": ["DENY", "SAMEORIGIN"],
-    "x-content-type-options": ["nosniff"],
-    "referrer-policy": [
+VALID_VALUES = {
+    "x-frame-options": {"deny", "sameorigin"},
+    "x-content-type-options": {"nosniff"},
+    "referrer-policy": {
         "no-referrer",
-        "no-referrer-when-downgrade",
-        "origin",
-        "origin-when-cross-origin",
         "same-origin",
         "strict-origin",
         "strict-origin-when-cross-origin",
+    },
+}
+
+WEAK_VALUES = {
+    "referrer-policy": {
         "unsafe-url",
-    ],
+        "no-referrer-when-downgrade",
+        "origin",
+        "origin-when-cross-origin",
+    },
 }
 
 def check_headers(headers: dict[str, str]) -> dict:
-    normalized_headers = {}
+    normalized_headers = {k.lower(): v for k, v in headers.items()}
 
-    for key, value in headers.items():
-        normalized_headers[key.lower()] = value
+    result = {}
 
-    found_headers = [] # list that match in SECURITY_HEADERS
-    missing_headers = []
-    for x in SECURITY_HEADERS:
-        if x in normalized_headers:
-            found_headers.append(x)
+    for name in SECURITY_HEADERS:
+        if name in normalized_headers:
+            value = normalized_headers[name]
+            result[name] = {
+                "present": True,
+                "value": value,
+                "status": _status(name, value)
+            }
         else:
-            missing_headers.append(x)
-
-    result = {
-        "headers": found_headers,
-        "missing_headers": missing_headers,
-    }
-
-    validation_results = {}
-    for header in valid_values:
-        if header in normalized_headers:
-            real_value = normalized_headers.get(header)
-            if real_value in valid_values[header]:
-                validation_results[header] = True
-            else:
-                validation_results[header] = False
-        else:
-            validation_results[header] = None
-
-    result["validation_results"] = validation_results
+            result[name] = {
+                "present": False,
+                "value": None,
+                "status": "missing"
+            }
 
     return result
+
+
+def _status(name: str, value: str) -> str:
+    if name not in VALID_VALUES:
+        return "present"
+
+    value = value.strip().lower()
+
+    if name == "referrer-policy":
+        value = value.split(',')
+        for policy in reversed(value):
+            if policy.strip() in VALID_VALUES[name]:
+                return "ok"
+            elif policy.strip() in WEAK_VALUES.get(name, set()):
+                return "weak"
+        return "invalid"
+
+    if value in VALID_VALUES[name]:
+        return "ok"
+
+    elif value in WEAK_VALUES.get(name, set()):
+        return "weak"
+
+    else:
+        return "invalid"
