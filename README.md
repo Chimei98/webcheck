@@ -46,7 +46,33 @@ $ python -m webcheck http://localhost:8001
       "value": null,
       "status": "missing"
     }
-  }
+  },
+  "cookies": [
+    {
+      "name": "session",
+      "secure": "ok",
+      "httponly": "ok",
+      "samesite": "ok"
+    },
+    {
+      "name": "theme",
+      "secure": "ok",
+      "httponly": "missing",
+      "samesite": "ok"
+    },
+    {
+      "name": "tracker",
+      "secure": "missing",
+      "httponly": "missing",
+      "samesite": "invalid"
+    },
+    {
+      "name": "remember",
+      "secure": "ok",
+      "httponly": "ok",
+      "samesite": "weak"
+    }
+  ]
 }
 ```
  
